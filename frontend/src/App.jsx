@@ -26,9 +26,8 @@ export default function App() {
       {error && <p role="alert" className="error">{error}</p>}
       {scan && (
         <section>
-          <h2>
-            {scan.page_title}: {scan.score} / 100
-          </h2>
+                    <h2>{scan.page_title}</h2>
+          <p>Problems found: {scan.issues.length}</p>
           <ul className="issues">
             {scan.issues.map((issue) => (
               <IssueCard key={issue.rule_id} issue={issue} />

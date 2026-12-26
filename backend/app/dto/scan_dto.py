@@ -16,7 +16,6 @@ class IssueDto(BaseModel):
 class ScanDto(BaseModel):
     url: str
     page_title: str
-    score: int
     issues: list[IssueDto]
 
 
