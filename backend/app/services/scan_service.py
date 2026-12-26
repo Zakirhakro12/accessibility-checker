@@ -22,19 +22,16 @@ def run_scan(url: str) -> ScanDto:
 
     result = scan_page(url)
 
-    score = 100
     issues = []
     for violation in result["violations"]:
-        impact = violation["impact"] or "moderate"
-        score = score - PENALTY[impact]
         issues.append(
             IssueDto(
                 rule_id=violation["id"],
-                impact=impact,
+                impact=violation["impact"] or "moderate",
                 title=violation["help"],
                 html=violation["nodes"][0]["html"],
                 criteria=find_criteria(violation["tags"]),
             )
         )
 
-    return ScanDto(url=url, page_title=result["title"], score=max(0, score), issues=issues)
+    return ScanDto(url=url, page_title=result["title"], issues=issues)
