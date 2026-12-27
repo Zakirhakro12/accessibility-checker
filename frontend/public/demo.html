@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  A page with accessibility mistakes ON PURPOSE, for the demo.
+  Every mistake has a comment. Fix one, save, and scan again to see the score go up.
+-->
+<html> <!-- Mistake 1: no lang="en" -->
+  <head>
+    <meta charset="UTF-8">
+    <!-- Mistake 2: people cannot zoom in. Remove: , maximum-scale=1, user-scalable=no -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Corner Bakery</title>
+    <style>
+      body { margin: 0; padding: 2rem; max-width: 40rem; font: 18px/1.6 Georgia, serif; color: #3a2a1c; background: #fff; }
+      .hint { color: #b9b0a6; } /* Mistake 3: text is too pale. Try #6b5d4f */
+      input, button { font: inherit; padding: 0.4rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Corner Bakery</h1>
+      <p class="hint">Fresh bread every morning from 7 o'clock.</p>
+
+      <!-- Mistake 4: the picture has no alt text -->
+      <img width="320" height="160" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 160'%3E%3Crect width='320' height='160' fill='%23f3dfc1'/%3E%3Cellipse cx='160' cy='90' rx='100' ry='42' fill='%23b9722e'/%3E%3C/svg%3E">
+
+      <h2>Order a cake</h2>
+      <form>
+        <!-- Mistake 5: the text is not connected to the field. Use <label for="email"> -->
+        <p>Email address</p>
+        <input id="email" type="email" autocomplete="email">
+
+        <!-- Mistake 6: the button has no name. Add aria-label="Send order" -->
+        <button type="button"><svg width="20" height="20" aria-hidden="true"><path d="M2 10h14M11 4l6 6-6 6" fill="none" stroke="#3a2a1c" stroke-width="2"/></svg></button>
+      </form>
+
+      <!-- Mistake 7: the link is empty for screen readers. Write a text inside it -->
+      <p>Find us in Mill Street. <a href="#map"></a></p>
+    </main>
+  </body>
+</html>
