@@ -13,3 +13,4 @@ function post(path, body) {
 }
 
 export const createScan = (url) => post('/scans', { url })
+export const explainIssue = (issueId) => post(`/issues/${issueId}/explanation`, {})

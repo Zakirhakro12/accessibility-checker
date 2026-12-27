@@ -30,7 +30,7 @@ export default function App() {
           <p>Problems found: {scan.issues.length}</p>
           <ul className="issues">
             {scan.issues.map((issue) => (
-              <IssueCard key={issue.rule_id} issue={issue} />
+              <IssueCard key={issue.id} issue={issue} />
             ))}
           </ul>
         </section>
