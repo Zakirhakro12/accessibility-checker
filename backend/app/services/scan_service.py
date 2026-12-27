@@ -1,9 +1,10 @@
 import re
 
-from app.dto.scan_dto import IssueDto, ScanDto
-from app.scanner.page_scanner import scan_page
+from sqlalchemy.orm import Session
 
-PENALTY = {"critical": 15, "serious": 8, "moderate": 4, "minor": 2}
+from app.models.scan import Issue, Scan
+from app.repositories.scan_repository import save_scan
+from app.scanner.page_scanner import scan_page
 
 
 def find_criteria(tags: list[str]) -> list[str]:
@@ -16,7 +17,7 @@ def find_criteria(tags: list[str]) -> list[str]:
     return criteria
 
 
-def run_scan(url: str) -> ScanDto:
+def run_scan(db: Session, url: str) -> Scan:
     if "://" not in url:
         url = "https://" + url
 
@@ -25,7 +26,7 @@ def run_scan(url: str) -> ScanDto:
     issues = []
     for violation in result["violations"]:
         issues.append(
-            IssueDto(
+            Issue(
                 rule_id=violation["id"],
                 impact=violation["impact"] or "moderate",
                 title=violation["help"],
@@ -34,4 +35,5 @@ def run_scan(url: str) -> ScanDto:
             )
         )
 
-    return ScanDto(url=url, page_title=result["title"], issues=issues)
+    scan = Scan(url=url, page_title=result["title"], issues=issues)
+    return save_scan(db, scan)

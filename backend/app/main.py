@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 
 from app.controllers import scan_controller
+from app.database import create_tables
 
-app = FastAPI(title="Accessibility Checker")
+create_tables()
 
+app = FastAPI(title="Accessibility Checker API")
 app.include_router(scan_controller.router)
 
 

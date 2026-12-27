@@ -6,6 +6,7 @@ class ScanRequest(BaseModel):
 
 
 class IssueDto(BaseModel):
+    id: int
     rule_id: str
     impact: str
     title: str
@@ -13,9 +14,11 @@ class IssueDto(BaseModel):
     criteria: list[str]
 
 
-class ScanDto(BaseModel):
+class ScanSummaryDto(BaseModel):
+    id: int
     url: str
     page_title: str
+
+
+class ScanDto(ScanSummaryDto):
     issues: list[IssueDto]
-
-
