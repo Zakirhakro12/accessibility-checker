@@ -1,7 +1,8 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from app.config import settings
 
-engine = create_engine("postgresql+psycopg://checker:checker@127.0.0.1:5433/checker")
+engine = create_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine)
 
 

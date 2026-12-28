@@ -1,8 +1,6 @@
-# Starts PostgreSQL and Redis:  docker compose up -d
-# The left port numbers are unusual on purpose, so they do not clash with a local install.
 services:
   postgres:
-    image: pgvector/pgvector:pg17   # PostgreSQL with the pgvector extension
+    image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: checker
       POSTGRES_PASSWORD: checker
@@ -11,11 +9,34 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    healthcheck:   # asks "are you ready?" every 3 seconds
+      test: pg_isready -h 127.0.0.1 -U checker
+      interval: 3s
+      retries: 20
 
   redis:
     image: redis:7-alpine
     ports:
       - "127.0.0.1:6380:6379"
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env   # your secret keys
+    environment:   # inside Docker, the address is the service name
+      DATABASE_URL: postgresql+psycopg://checker:checker@postgres:5432/checker
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
 
 volumes:
   postgres-data:
