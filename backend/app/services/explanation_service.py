@@ -6,6 +6,7 @@ from app.models.knowledge import KnowledgeChunk
 from app.models.scan import Issue
 from app.rag.ai_client import ask_ai
 from app.rag.retriever import find_guidance
+from app.services import cache_service
 
 
 def from_notes(chunks: list[KnowledgeChunk]) -> tuple[str, str]:
@@ -20,13 +21,18 @@ def from_notes(chunks: list[KnowledgeChunk]) -> tuple[str, str]:
 
 
 def explain_issue(db: Session, issue: Issue) -> ExplanationDto | None:
+    key = cache_service.make_key("explanation", issue.rule_id, issue.html)
+    saved = cache_service.get(key)
+    if saved:
+        return ExplanationDto.model_validate_json(saved)
+
     chunks = find_guidance(db, issue)
     if not chunks:
         return None
 
     explanation, fixed_code = from_notes(chunks)
     written_by_ai = False
-    if settings.gemini_api_key:
+    if settings.explabs_api_key:
         try:
             answer = ask_ai(issue, chunks)
             explanation, fixed_code = answer.explanation, answer.fixed_code
@@ -34,10 +40,13 @@ def explain_issue(db: Session, issue: Issue) -> ExplanationDto | None:
         except Exception as error:  # no internet or limit reached: keep the notes
             print("AI failed:", error)
 
-    return ExplanationDto(
+    result = ExplanationDto(
         explanation=explanation,
         fixed_code=fixed_code,
         source_title=f"WCAG {chunks[0].criterion} {chunks[0].title}",
         source_url=chunks[0].source_url,
         written_by_ai=written_by_ai,
     )
+    if written_by_ai:
+        cache_service.save(key, result.model_dump_json(), seconds=7 * 24 * 3600)
+    return result

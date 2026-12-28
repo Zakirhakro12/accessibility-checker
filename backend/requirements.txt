@@ -7,3 +7,4 @@ pgvector
 google-genai
 pydantic-settings
 openai
+redis
