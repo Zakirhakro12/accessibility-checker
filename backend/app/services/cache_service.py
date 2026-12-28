@@ -1,8 +1,9 @@
 import hashlib
+from app.config import settings
 
 from redis import Redis, RedisError
 
-redis = Redis(host="127.0.0.1", port=6380, decode_responses=True)
+redis = Redis.from_url(settings.redis_url, decode_responses=True)
 
 
 def make_key(name: str, *parts: str) -> str:
