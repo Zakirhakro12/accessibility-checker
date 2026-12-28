@@ -6,3 +6,4 @@ psycopg[binary]
 pgvector
 google-genai
 pydantic-settings
+openai

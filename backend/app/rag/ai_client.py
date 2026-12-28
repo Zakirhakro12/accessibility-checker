@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from app.config import settings
 from app.models.knowledge import KnowledgeChunk
 from app.models.scan import Issue
+from openai import OpenAI
 
 RULES = """
 You help web developers fix accessibility problems.
@@ -27,14 +28,18 @@ def ask_ai(issue: Issue, chunks: list[KnowledgeChunk]) -> AiAnswer:
 Problem: {issue.title}
 Explain the problem, who it affects and how to fix it. Then write the corrected HTML.
 """
-    client = genai.Client(api_key=settings.gemini_api_key)
-    response = client.models.generate_content(
-        model=settings.gemini_model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=RULES,
-            response_mime_type="application/json",
-            response_schema=AiAnswer,
-        ),
+    client = OpenAI(
+        api_key=settings.explabs_api_key,
+        base_url="https://api.experientiallabs.ai/v1",
+        max_retries=2,
     )
+    response = client.chat.completions.parse(
+        model=settings.explabs_model,
+        messages=[
+            {"role": "system", "content": RULES},
+            {"role": "user", "content": prompt},
+        ],
+        response_format=AiAnswer,
+    )
+    return response.choices[0].message.parsed
     return AiAnswer.model_validate_json(response.text)
